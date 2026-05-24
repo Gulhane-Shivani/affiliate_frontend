@@ -3,17 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, Users, DollarSign, CreditCard, Link as LinkIcon, 
-  Bell, Settings, LogOut, Menu, X, Sun, Moon, User, Shield, Briefcase
+  Bell, LogOut, Menu, X, User, Briefcase
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useTheme } from '../hooks/useTheme';
 import { useNotifications } from '../hooks/useNotifications';
-import { getInitials } from '../utils/helpers';
-import formatCurrency from '../utils/formatCurrency';
 
 export const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
   const { addNotification } = useNotifications();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -29,7 +25,6 @@ export const DashboardLayout = ({ children }) => {
     { name: 'Earnings', href: '/earnings', icon: DollarSign },
     { name: 'Payments', href: '/payments', icon: CreditCard },
     { name: 'Profile Settings', href: '/profile', icon: User },
-    { name: 'System Settings', href: '/settings', icon: Settings },
   ];
 
   const handleLogout = () => {
@@ -39,174 +34,53 @@ export const DashboardLayout = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex transition-colors duration-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300">
       
-      {/* Sidebar for Desktop */}
-      <aside className="hidden lg:flex flex-col w-64 border-r border-slate-200/60 dark:border-slate-800/60 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md fixed top-0 bottom-0 z-20">
-        {/* Brand Logo */}
-        <div className="h-[70px] px-6 flex items-center gap-2.5 border-b border-slate-200/50 dark:border-slate-800/50">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-600 to-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-primary-500/20">
-            A
-          </div>
-          <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-slate-900 via-primary-600 to-emerald-600 dark:from-white dark:via-primary-400 dark:to-emerald-400 bg-clip-text text-transparent">
-            AffiliateSaaS
-          </span>
-        </div>
-
-        {/* Navigation items */}
-        <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto custom-scrollbar">
-          {navigation.map((item) => {
-            const isActive = location.pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group relative ${
-                  isActive 
-                    ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 active-nav-glow' 
-                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                <Icon className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-primary-500' : 'text-slate-400'}`} />
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* User Card footer */}
-        <div className="p-4 border-t border-slate-200/50 dark:border-slate-800/50">
-          <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors">
-            <img 
-              src={user?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80'} 
-              alt={user?.name} 
-              className="w-10 h-10 rounded-full border-2 border-primary-500/20 shadow-sm object-cover"
-            />
-            <div className="flex-grow min-w-0">
-              <h4 className="font-semibold text-sm truncate">{user?.name || 'Sarah Jenkins'}</h4>
-              <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{user?.tier || 'Platinum'}</p>
+      {/* Header / Navbar */}
+      <header className="h-[70px] border-b border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-8">
+          {/* Brand Logo */}
+          <Link to="/dashboard" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-600 to-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-primary-500/20">
+              A
             </div>
-            <button 
-              onClick={handleLogout}
-              className="p-1.5 text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
-              title="Logout"
-            >
-              <LogOut className="w-4.5 h-4.5" />
-            </button>
-          </div>
-        </div>
-      </aside>
+            <span className="hidden md:block font-extrabold text-xl tracking-tight bg-gradient-to-r from-slate-900 via-primary-600 to-emerald-600 dark:from-white dark:via-primary-400 dark:to-emerald-400 bg-clip-text text-transparent">
+              AffiliateSaaS
+            </span>
+          </Link>
 
-      {/* Sidebar for Mobile */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <>
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.4 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 bg-black z-30 lg:hidden"
-            />
-            <motion.aside 
-              initial={{ x: -280 }}
-              animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 bottom-0 left-0 w-64 bg-white dark:bg-slate-900 z-40 lg:hidden flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800"
-            >
-              <div className="h-[70px] px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-600 to-emerald-500 flex items-center justify-center text-white font-bold">
-                    A
-                  </div>
-                  <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-                    AffiliateSaaS
-                  </span>
-                </div>
-                <button 
-                  onClick={() => setSidebarOpen(false)}
-                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+          {/* Navigation items for Desktop */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                    isActive 
+                      ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400' 
+                      : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
                 >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-              <nav className="flex-grow p-4 space-y-1 overflow-y-auto">
-                {navigation.map((item) => {
-                  const isActive = location.pathname === item.href;
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.name}
-                      to={item.href}
-                      onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                        isActive 
-                          ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400' 
-                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      {item.name}
-                    </Link>
-                  );
-                })}
-              </nav>
+        {/* Quick Actions */}
+        <div className="flex items-center gap-3">
+          
+          <button 
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
 
-              <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-3">
-                <img 
-                  src={user?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80'} 
-                  alt={user?.name} 
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <div className="flex-grow min-w-0">
-                  <h4 className="font-semibold text-sm truncate">{user?.name || 'Sarah Jenkins'}</h4>
-                  <p className="text-xs text-slate-400 truncate">{user?.email}</p>
-                </div>
-                <button onClick={handleLogout} className="p-1.5 text-slate-400 hover:text-rose-500">
-                  <LogOut className="w-4.5 h-4.5" />
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* Main Container */}
-      <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
-        
-        {/* Header */}
-        <header className="h-[70px] border-b border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            
-            {/* Page title / Context */}
-            <div className="hidden sm:block">
-              <span className="text-xs font-semibold text-primary-500 uppercase tracking-widest">Workspace</span>
-              <h2 className="text-lg font-bold tracking-tight mt-px">Affiliate Hub</h2>
-            </div>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="flex items-center gap-2">
-            
-            {/* Theme Toggle */}
-            <button 
-              onClick={toggleTheme}
-              className="p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-950 dark:hover:text-white transition-all shadow-sm"
-              title={isDark ? "Light Mode" : "Dark Mode"}
-            >
-              {isDark ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
-            </button>
-
-            {/* Notifications Popover Dropdown */}
+          {/* Notifications Popover Dropdown */}
             <div className="relative">
               <button 
                 onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
@@ -255,7 +129,7 @@ export const DashboardLayout = ({ children }) => {
                 <img 
                   src={user?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=60&q=80'} 
                   alt={user?.name} 
-                  className="w-7.5 h-7.5 rounded-lg object-cover"
+                  className="w-6 h-6 rounded-full object-cover"
                 />
                 <span className="text-sm font-semibold pr-1.5 hidden md:block">{user?.name ? user.name.split(' ')[0] : 'Sarah'}</span>
               </button>
@@ -282,14 +156,6 @@ export const DashboardLayout = ({ children }) => {
                         <User className="w-4 h-4" />
                         My Profile
                       </Link>
-                      <Link 
-                        to="/settings" 
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800"
-                      >
-                        <Settings className="w-4 h-4" />
-                        Account Settings
-                      </Link>
                       <button 
                         onClick={() => {
                           setUserDropdownOpen(false);
@@ -309,11 +175,69 @@ export const DashboardLayout = ({ children }) => {
           </div>
         </header>
 
-        {/* Dynamic Route Outlet wrapper */}
-        <main className="flex-grow p-6 md:p-8 overflow-y-auto custom-scrollbar">
-          {children}
-        </main>
-      </div>
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSidebarOpen(false)}
+              className="fixed inset-0 bg-black z-40 lg:hidden"
+            />
+            <motion.aside 
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed top-0 bottom-0 left-0 w-64 bg-white dark:bg-slate-900 z-50 lg:hidden flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800"
+            >
+              <div className="h-[70px] px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary-600 to-emerald-500 flex items-center justify-center text-white font-bold">
+                    A
+                  </div>
+                  <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
+                    AffiliateSaaS
+                  </span>
+                </div>
+                <button 
+                  onClick={() => setSidebarOpen(false)}
+                  className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="flex-grow p-4 space-y-1 overflow-y-auto">
+                {navigation.map((item) => {
+                  const isActive = location.pathname === item.href;
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.href}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                        isActive 
+                          ? 'bg-primary-50 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400' 
+                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Dynamic Route Outlet wrapper */}
+      <main className="flex-grow p-6 md:p-8 overflow-y-auto custom-scrollbar">
+        {children}
+      </main>
     </div>
   );
 };
