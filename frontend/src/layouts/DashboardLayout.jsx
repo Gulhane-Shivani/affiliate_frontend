@@ -45,7 +45,7 @@ export const DashboardLayout = ({ children }) => {
               A
             </div>
             <span className="hidden md:block font-extrabold text-xl tracking-tight bg-gradient-to-r from-slate-900 via-primary-600 to-emerald-600 dark:from-white dark:via-primary-400 dark:to-emerald-400 bg-clip-text text-transparent">
-              AffiliateSaaS
+              Affiliate
             </span>
           </Link>
 

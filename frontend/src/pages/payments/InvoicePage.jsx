@@ -53,7 +53,7 @@ export const InvoicePage = () => {
                   A
                 </div>
                 <span className="font-extrabold text-xl tracking-tight text-slate-900">
-                  AffiliateSaaS Inc.
+                  Affiliate Inc.
                 </span>
               </div>
               <p className="text-xs font-semibold text-slate-400 max-w-xs leading-relaxed">
