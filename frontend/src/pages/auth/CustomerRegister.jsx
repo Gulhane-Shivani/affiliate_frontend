@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Mail, Lock, CreditCard, Sparkles, Check, ArrowRight, ShieldCheck, Globe, Star } from 'lucide-react';
+import { User, Mail, Lock, CreditCard, Sparkles, Check, ArrowRight, ArrowLeft, ShieldCheck, Globe, Star, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import { useNotifications } from '../../hooks/useNotifications';
 import FormInput from '../../components/forms/FormInput';
@@ -11,13 +11,17 @@ import formatCurrency from '../../utils/formatCurrency';
 const SUBSCRIPTION_PLANS = [
   { id: 'starter', name: 'Starter Plan', price: 499, description: 'Best for individuals starting out.', features: ['Up to 5 Users', 'Basic Analytics Dashboard', 'Standard Support', '5GB Cloud Space'] },
   { id: 'professional', name: 'Professional Plan', price: 1499, description: 'Power features for growing teams.', features: ['Up to 25 Users', 'Advanced Predictive Analytics', 'Priority 24/7 Support', '50GB Cloud Space', 'API access'] },
-  { id: 'enterprise', name: 'Enterprise Plan', price: 4999, description: 'Ultimate power for corporations.', features: ['Unlimited Users', 'Real-time Analytics Custom APIs', 'Dedicated Success Manager', 'Uncapped Storage Space', 'Custom SLA / Security'] }
+  { id: 'enterprise', name: 'Enterprise Plan', price: 4999, description: 'Ultimate power for corporations.', features: ['Unlimited Users', 'Real-time Analytics Custom APIs', 'Dedicated Success Manager', 'Uncapped Storage Space', 'Custom SLA / Security'] },
+  { id: 'none', name: 'No Plan', price: 0, description: 'Register account now and subscribe later.', features: ['Free Account Registration', 'Zero Charges Today', 'Subscribe Later'] }
 ];
 
 export const CustomerRegister = () => {
   const [searchParams] = useSearchParams();
   const referralCode = searchParams.get('ref') || '';
   const { addNotification } = useNotifications();
+
+  // Wizard state
+  const [step, setStep] = useState(1);
 
   // Form State
   const [selectedPlan, setSelectedPlan] = useState(SUBSCRIPTION_PLANS[1]); // default to professional
@@ -31,11 +35,59 @@ export const CustomerRegister = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const validateStep1 = () => {
+    if (!customerName.trim()) {
+      addNotification('Full name is required', 'warning');
+      return false;
+    }
+    if (!customerEmail.trim()) {
+      addNotification('Email address is required', 'warning');
+      return false;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(customerEmail)) {
+      addNotification('Please enter a valid email address', 'warning');
+      return false;
+    }
+    if (!password || password.length < 6) {
+      addNotification('Password must be at least 6 characters long', 'warning');
+      return false;
+    }
+    return true;
+  };
+
+  const handleStep1Next = (e) => {
     e.preventDefault();
-    if (!customerName.trim() || !customerEmail.trim()) {
-      addNotification('Please enter all required account details', 'warning');
+    if (validateStep1()) {
+      setStep(2);
+    }
+  };
+
+  const handleStep2Next = (e) => {
+    e.preventDefault();
+    if (selectedPlan.price > 0) {
+      setStep(3);
+    } else {
+      // Direct submit since they chose to skip subscription
+      handleSubmit(e);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+
+    if (!customerName.trim() || !customerEmail.trim() || !password) {
+      addNotification('Please complete Step 1 details first', 'warning');
+      setStep(1);
       return;
+    }
+
+    if (selectedPlan.price > 0) {
+      if (!cardNumber.trim() || !cardExpiry.trim() || !cardCvv.trim()) {
+        addNotification('Please complete payment credentials', 'warning');
+        setStep(3);
+        return;
+      }
     }
 
     if (!referralCode) {
@@ -75,7 +127,11 @@ export const CustomerRegister = () => {
           <div className="space-y-2">
             <h2 className="text-2xl font-black text-slate-800 dark:text-white">Registration Complete!</h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm">
-              Your subscription to the <strong className="text-primary-600 font-bold">{selectedPlan.name}</strong> is now active.
+              {selectedPlan.price > 0 ? (
+                <>Your subscription to the <strong className="text-primary-600 font-bold">{selectedPlan.name}</strong> is now active.</>
+              ) : (
+                <>Your account has been registered successfully without a subscription plan.</>
+              )}
             </p>
           </div>
 
@@ -87,6 +143,10 @@ export const CustomerRegister = () => {
             <div className="flex justify-between text-xs text-slate-500">
               <span>Billing Email</span>
               <span className="font-bold text-slate-700 dark:text-slate-300">{customerEmail}</span>
+            </div>
+            <div className="flex justify-between text-xs text-slate-500">
+              <span>Selected Plan</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300">{selectedPlan.name}</span>
             </div>
             <div className="w-full border-t border-dashed border-slate-200 dark:border-slate-700 my-2 pt-2 flex justify-between text-sm">
               <span className="font-bold text-slate-800 dark:text-white">Amount Charged</span>
@@ -143,7 +203,7 @@ export const CustomerRegister = () => {
         </div>
       </div>
 
-      {/* Right side: Registration & Checkout Form */}
+      {/* Right side: Wizard Checkout Form */}
       <div className="w-full lg:w-1/2 p-6 md:p-12 flex items-center justify-center">
         <div className="max-w-xl w-full bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-100 dark:border-slate-800 shadow-xl space-y-6">
           
@@ -151,7 +211,7 @@ export const CustomerRegister = () => {
           <div className="space-y-1.5">
             <h2 className="text-2xl font-black text-slate-800 dark:text-white">Configure Your Subscription</h2>
             <p className="text-slate-400 text-xs font-semibold">
-              Register your workspace profile and select your preferred product plan.
+              Complete the quick steps to configure your personal workspace account.
             </p>
           </div>
 
@@ -163,121 +223,215 @@ export const CustomerRegister = () => {
             </div>
           ) : (
             <div className="p-3 bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 text-xs font-bold rounded-2xl flex items-center gap-2 border border-rose-100 dark:border-rose-900/30">
+              <AlertCircle className="w-4.5 h-4.5 text-rose-500 flex-shrink-0" />
               <span>No referral code found. Please use a valid referral link.</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Step 1: Select Plan */}
-            <div className="space-y-3">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">1. Select Product Subscription</label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {SUBSCRIPTION_PLANS.map((plan) => (
-                  <div
-                    key={plan.id}
-                    onClick={() => setSelectedPlan(plan)}
-                    className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-1.5 ${
-                      selectedPlan.id === plan.id
-                        ? 'border-primary-600 bg-primary-500/[0.02] shadow-md shadow-primary-500/5'
-                        : 'border-slate-100 dark:border-slate-800 hover:border-slate-200'
-                    }`}
-                  >
-                    <div>
-                      <h4 className="text-xs font-extrabold text-slate-800 dark:text-white">{plan.name}</h4>
-                      <p className="text-[9px] text-slate-400 leading-tight mt-1">{plan.description}</p>
-                    </div>
-                    <div className="pt-2 border-t border-slate-50 dark:border-slate-800 flex items-baseline gap-0.5">
-                      <span className="text-sm font-black text-slate-800 dark:text-white">{formatCurrency(plan.price)}</span>
-                      <span className="text-[8px] font-bold text-slate-400 uppercase">/mo</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Step Indicator */}
+          <div className="flex items-center justify-between px-2 py-1.5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800/60">
+            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all ${step === 1 ? 'bg-white dark:bg-slate-800 text-primary-600 shadow-sm' : 'text-slate-400'}`}>
+              <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-[10px]">1</span>
+              Account Info
             </div>
+            <div className="w-6 border-t border-dashed border-slate-300 dark:border-slate-700" />
+            <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all ${step === 2 ? 'bg-white dark:bg-slate-800 text-primary-600 shadow-sm' : 'text-slate-400'}`}>
+              <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-[10px]">2</span>
+              Choose Plan
+            </div>
+            {selectedPlan.price > 0 && (
+              <>
+                <div className="w-6 border-t border-dashed border-slate-300 dark:border-slate-700" />
+                <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all ${step === 3 ? 'bg-white dark:bg-slate-800 text-primary-600 shadow-sm' : 'text-slate-400'}`}>
+                  <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-[10px]">3</span>
+                  Payment
+                </div>
+              </>
+            )}
+          </div>
 
-            {/* Step 2: Account Details */}
-            <div className="space-y-4">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">2. Account Credentials</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormInput
-                  label="Full Name"
-                  id="customerName"
-                  placeholder="e.g. John Doe"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  required
-                />
-                <FormInput
-                  label="Email Address"
-                  id="customerEmail"
-                  type="email"
-                  placeholder="john@company.com"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <FormInput
-                label="Create Password"
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+          <AnimatePresence mode="wait">
+            {/* Step 1: Personal Details */}
+            {step === 1 && (
+              <motion.form 
+                key="step1"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                onSubmit={handleStep1Next} 
+                className="space-y-4"
+              >
+                <div className="space-y-4">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Step 1. Workspace Profile</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormInput
+                      label="Full Name"
+                      id="customerName"
+                      placeholder="e.g. John Doe"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      required
+                    />
+                    <FormInput
+                      label="Email Address"
+                      id="customerEmail"
+                      type="email"
+                      placeholder="john@company.com"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <FormInput
+                    label="Create Password"
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full py-4 shadow-lg shadow-primary-500/25 mt-4"
+                  disabled={!referralCode}
+                  icon={ArrowRight}
+                >
+                  Continue to Select Plan
+                </Button>
+              </motion.form>
+            )}
+
+            {/* Step 2: Plan Subscription */}
+            {step === 2 && (
+              <motion.form 
+                key="step2"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                onSubmit={handleStep2Next} 
+                className="space-y-6"
+              >
+                <div className="space-y-3">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Step 2. Select Subscription Level</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {SUBSCRIPTION_PLANS.map((plan) => (
+                      <div
+                        key={plan.id}
+                        onClick={() => setSelectedPlan(plan)}
+                        className={`p-5 rounded-3xl border-2 cursor-pointer transition-all flex flex-col justify-between gap-1.5 ${
+                          selectedPlan.id === plan.id
+                            ? 'border-primary-600 bg-primary-500/[0.02] shadow-md shadow-primary-500/5'
+                            : 'border-slate-100 dark:border-slate-800 hover:border-slate-200'
+                        }`}
+                      >
+                        <div>
+                          <h4 className="text-sm font-extrabold text-slate-800 dark:text-white">{plan.name}</h4>
+                          <p className="text-[10px] text-slate-400 leading-normal mt-1">{plan.description}</p>
+                        </div>
+                        <div className="pt-2 border-t border-slate-50 dark:border-slate-800 flex items-baseline gap-0.5">
+                          <span className="text-base font-black text-slate-800 dark:text-white">{formatCurrency(plan.price)}</span>
+                          {plan.price > 0 && <span className="text-[9px] font-bold text-slate-400 uppercase">/mo</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-1/2 py-4"
+                    onClick={() => setStep(1)}
+                    icon={ArrowLeft}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="w-1/2 py-4 shadow-lg shadow-primary-500/25"
+                    isLoading={loading}
+                    icon={ArrowRight}
+                  >
+                    {selectedPlan.price > 0 ? 'Continue to Payment' : 'Complete Registration'}
+                  </Button>
+                </div>
+              </motion.form>
+            )}
 
             {/* Step 3: Billing Info Simulation */}
-            <div className="space-y-4">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">3. Checkout & Billing</label>
-              <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-4">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <span className="flex items-center gap-1.5"><CreditCard className="w-4 h-4 text-slate-400" /> Credit Card Details</span>
-                  <span className="text-primary-600 font-extrabold">Secure Sandbox</span>
+            {step === 3 && selectedPlan.price > 0 && (
+              <motion.form 
+                key="step3"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                onSubmit={handleSubmit} 
+                className="space-y-6"
+              >
+                <div className="space-y-4">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Step 3. Billing & Authorization</label>
+                  <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 space-y-4">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                      <span className="flex items-center gap-1.5"><CreditCard className="w-4 h-4 text-slate-400" /> Credit Card Details</span>
+                      <span className="text-primary-600 font-extrabold">Secure Sandbox</span>
+                    </div>
+                    
+                    <FormInput
+                      label="Card Number"
+                      id="cardNumber"
+                      placeholder="4111 2222 3333 4444"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      required
+                    />
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormInput
+                        label="Expiry Date"
+                        id="cardExpiry"
+                        placeholder="MM/YY"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        required
+                      />
+                      <FormInput
+                        label="CVV"
+                        id="cardCvv"
+                        type="password"
+                        placeholder="•••"
+                        value={cardCvv}
+                        onChange={(e) => setCardCvv(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
                 </div>
-                
-                <FormInput
-                  label="Card Number"
-                  id="cardNumber"
-                  placeholder="4111 2222 3333 4444"
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value)}
-                  required
-                />
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <FormInput
-                    label="Expiry Date"
-                    id="cardExpiry"
-                    placeholder="MM/YY"
-                    value={cardExpiry}
-                    onChange={(e) => setCardExpiry(e.target.value)}
-                    required
-                  />
-                  <FormInput
-                    label="CVV"
-                    id="cardCvv"
-                    type="password"
-                    placeholder="•••"
-                    value={cardCvv}
-                    onChange={(e) => setCardCvv(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
 
-            <Button
-              type="submit"
-              className="w-full py-4 shadow-lg shadow-primary-500/25 mt-4"
-              isLoading={loading}
-              disabled={!referralCode}
-              icon={ArrowRight}
-            >
-              Authorize & Subscribe ({formatCurrency(selectedPlan.price)})
-            </Button>
-          </form>
+                <div className="flex gap-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="w-1/2 py-4"
+                    onClick={() => setStep(2)}
+                    icon={ArrowLeft}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="w-1/2 py-4 shadow-lg shadow-primary-500/25"
+                    isLoading={loading}
+                    icon={ArrowRight}
+                  >
+                    Authorize & Pay ({formatCurrency(selectedPlan.price)})
+                  </Button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
