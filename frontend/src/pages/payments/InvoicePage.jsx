@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Printer, Download, CreditCard } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
@@ -11,9 +11,9 @@ import formatDate from '../../utils/formatDate';
 export const InvoicePage = () => {
   const { id } = useParams();
 
-  const { data: tx, loading } = useFetch(
-    () => paymentService.getTransactionDetails(id)
-  );
+  const fetchTransaction = useCallback(() => paymentService.getTransactionDetails(id), [id]);
+
+  const { data: tx, loading } = useFetch(fetchTransaction);
 
   const handlePrint = () => {
     window.print();
