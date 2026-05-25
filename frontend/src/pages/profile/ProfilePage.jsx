@@ -111,6 +111,8 @@ export const ProfilePage = () => {
         phone: profileData.phone,
         address: profileData.address,
         bankName: paymentData.bankName,
+        accountNumber: paymentData.accountNumber,
+        payoutMethod: paymentData.payoutMethod,
         upiId: paymentData.upiId,
         avatar
       });
@@ -321,7 +323,7 @@ export const ProfilePage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-4">
                 <DetailItem label="Payout Method" value={paymentData.bankName || paymentData.upiId ? paymentData.payoutMethod : 'Not Configured'} />
                 <DetailItem label="Bank Details / Name" value={paymentData.bankName || 'No bank details added'} />
-                <DetailItem label="Account Number" value={paymentData.bankName ? '•••• •••• •••• Active' : 'No bank details added'} />
+                <DetailItem label="Account Number" value={paymentData.accountNumber ? '•••• •••• •••• ' + (paymentData.accountNumber.length > 4 ? paymentData.accountNumber.slice(-4) : paymentData.accountNumber) : 'No account number added'} />
                 <DetailItem label="UPI ID" value={paymentData.upiId || 'No UPI ID added'} />
               </div>
             ) : (

@@ -64,10 +64,10 @@ export const authService = {
       },
       bankDetails: {
         holderName: data.full_name || '',
-        bankName: data.bank_account_details || '',
+        bankName: data.bank_name || '',
         routingNumber: '',
-        accountNumber: data.bank_account_details ? '•••• •••• •••• Active' : '',
-        payoutMethod: data.bank_account_details ? 'ACH/Direct Deposit' : 'Not Configured',
+        accountNumber: data.account_number || '',
+        payoutMethod: data.payout_method || 'ACH/Direct Deposit',
       }
     };
   },
@@ -81,9 +81,11 @@ export const authService = {
     const payload = {
       phone: profileData.phone,
       address: profileData.address,
-      bank_account_details: profileData.bankName || profileData.bank_account_details,
-      upi_id: profileData.upiId || profileData.upi_id,
-      profile_image_url: profileData.avatar || profileData.profile_image_url,
+      bank_name: profileData.bankName,
+      account_number: profileData.accountNumber,
+      payout_method: profileData.payoutMethod,
+      upi_id: profileData.upiId,
+      profile_image_url: profileData.avatar,
     };
     
     const data = await api.put('/v1/affiliate/profile', payload);
@@ -109,10 +111,10 @@ export const authService = {
       },
       bankDetails: {
         holderName: data.full_name || '',
-        bankName: data.bank_account_details || '',
+        bankName: data.bank_name || '',
         routingNumber: '',
-        accountNumber: data.bank_account_details ? '•••• •••• •••• Active' : '',
-        payoutMethod: data.bank_account_details ? 'ACH/Direct Deposit' : 'Not Configured',
+        accountNumber: data.account_number || '',
+        payoutMethod: data.payout_method || 'ACH/Direct Deposit',
       }
     };
   },
