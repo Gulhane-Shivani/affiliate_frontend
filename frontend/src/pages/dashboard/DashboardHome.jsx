@@ -2,7 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
-  DollarSign, Percent, TrendingUp, Plus, RefreshCw, Layers
+  DollarSign, Percent, TrendingUp, Plus, RefreshCw, Layers,
+  Wallet, MousePointer, Megaphone, Users
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, 
@@ -109,7 +110,7 @@ export const DashboardHome = () => {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {statsLoading ? (
-          <SkeletonLoader count={4} />
+          <SkeletonLoader count={8} />
         ) : (
           <>
             <motion.div variants={itemVariants}>
@@ -124,12 +125,22 @@ export const DashboardHome = () => {
             </motion.div>
             <motion.div variants={itemVariants}>
               <StatsCard
-                title="Pending Approvals"
+                title="Pending Earnings"
                 value={formatCurrency(stats?.pending)}
                 trend="+4.8%"
                 trendType="up"
                 icon={Layers}
                 iconBg="bg-amber-500/10 text-amber-500 dark:bg-amber-500/20"
+              />
+            </motion.div>
+            <motion.div variants={itemVariants}>
+              <StatsCard
+                title="Paid Earnings"
+                value={formatCurrency(stats?.paid)}
+                trend="+12.0%"
+                trendType="up"
+                icon={Wallet}
+                iconBg="bg-blue-500/10 text-blue-500 dark:bg-blue-500/20"
               />
             </motion.div>
             <motion.div variants={itemVariants}>
@@ -145,16 +156,45 @@ export const DashboardHome = () => {
             <motion.div variants={itemVariants}>
               <StatsCard
                 title="Conversion Rate"
-                value="6.14%"
+                value={`${stats?.conversionRate}%`}
                 trend="-0.5%"
                 trendType="down"
                 icon={Percent}
                 iconBg="bg-rose-500/10 text-rose-500 dark:bg-rose-500/20"
               />
             </motion.div>
+            <motion.div variants={itemVariants}>
+              <StatsCard
+                title="Total Clicks"
+                value={stats?.totalClicks}
+                trend="+8.2%"
+                trendType="up"
+                icon={MousePointer}
+                iconBg="bg-purple-500/10 text-purple-500 dark:bg-purple-500/20"
+              />
+            </motion.div>
+            <motion.div variants={itemVariants}>
+              <StatsCard
+                title="Total Referrals"
+                value={stats?.totalReferrals}
+                trend="+5.0%"
+                trendType="up"
+                icon={Users}
+                iconBg="bg-indigo-500/10 text-indigo-500 dark:bg-indigo-500/20"
+              />
+            </motion.div>
+            <motion.div variants={itemVariants}>
+              <StatsCard
+                title="Active Campaigns"
+                value={stats?.activeCampaigns}
+                trend="0"
+                trendType="neutral"
+                icon={Megaphone}
+                iconBg="bg-cyan-500/10 text-cyan-500 dark:bg-cyan-500/20"
+              />
+            </motion.div>
           </>
-        )}
-      </div>
+        )}      </div>
 
       {/* Primary Analytics Graph Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

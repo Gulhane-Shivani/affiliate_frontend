@@ -5,10 +5,13 @@ export const earningsService = {
     const data = await api.get('/v1/affiliate/analytics/dashboard-stats');
     return {
       total: data.total_earnings || 0,
-      pending: data.pending_commission || 0,
-      unpaid: data.pending_commission || 0,
-      thisMonth: data.monthly_earnings || 0,
+      pending: data.pending_earnings || 0,
+      paid: data.paid_earnings || 0,
+      thisMonth: data.this_month_earnings || 0,
       conversionRate: data.conversion_rate || 0,
+      totalClicks: data.total_clicks || 0,
+      totalReferrals: data.total_referrals || 0,
+      activeCampaigns: data.active_campaigns || 0
     };
   },
 
