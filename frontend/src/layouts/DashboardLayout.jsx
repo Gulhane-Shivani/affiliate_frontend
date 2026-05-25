@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useNotifications } from '../hooks/useNotifications';
+import notificationService from '../services/notificationService';
 
 export const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
@@ -14,8 +15,31 @@ export const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [headerNotifs, setHeaderNotifs] = useState([]);
+  const [headerNotifsLoading, setHeaderNotifsLoading] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const fetchHeaderNotifs = async () => {
+    try {
+      setHeaderNotifsLoading(true);
+      const data = await notificationService.getNotifications();
+      setHeaderNotifs(data);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setHeaderNotifsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      fetchHeaderNotifs();
+    }
+  }, [location.pathname]);
+
+  const unreadCount = headerNotifs.filter(n => !n.read).length;
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -87,7 +111,9 @@ export const DashboardLayout = ({ children }) => {
                 className="p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-950 dark:hover:text-white transition-all shadow-sm relative"
               >
                 <Bell className="w-4.5 h-4.5" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+                )}
               </button>
               
               <AnimatePresence>
@@ -105,14 +131,25 @@ export const DashboardLayout = ({ children }) => {
                         <Link to="/notifications" onClick={() => setNotifDropdownOpen(false)} className="text-xs text-primary-500 hover:underline font-semibold">View all</Link>
                       </div>
                       <div className="max-h-60 overflow-y-auto py-1 custom-scrollbar">
-                        <div className="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100/50 dark:border-slate-800/50 cursor-pointer">
-                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Acme Corporation Signed Up</p>
-                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Assigned to Enterprise Pro • 2 hrs ago</p>
-                        </div>
-                        <div className="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100/50 dark:border-slate-800/50 cursor-pointer">
-                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Payout $1,450.00 Disbursed</p>
-                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Silicon Valley Bank • 1 day ago</p>
-                        </div>
+                        {headerNotifsLoading ? (
+                          <div className="px-4 py-3 text-center text-xs text-slate-400">Loading...</div>
+                        ) : headerNotifs.length === 0 ? (
+                          <div className="px-4 py-3 text-center text-xs text-slate-400">No notifications</div>
+                        ) : (
+                          headerNotifs.slice(0, 5).map((n) => (
+                            <div 
+                              key={n.id}
+                              onClick={() => {
+                                setNotifDropdownOpen(false);
+                                navigate('/notifications');
+                              }}
+                              className={`px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100/50 dark:border-slate-800/50 cursor-pointer ${!n.read ? 'bg-primary-50/20' : ''}`}
+                            >
+                              <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{n.message}</p>
+                              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{new Date(n.date).toLocaleDateString()}</p>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </motion.div>
                   </>

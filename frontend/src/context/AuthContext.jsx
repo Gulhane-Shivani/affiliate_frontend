@@ -34,9 +34,11 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authService.login(email, password);
       localStorage.setItem('auth_token', response.access_token);
-      setUser(response.user);
+      
+      const profile = await authService.getCurrentUser();
+      setUser(profile);
       setIsAuthenticated(true);
-      return response.user;
+      return profile;
     } catch (error) {
       setIsAuthenticated(false);
       setUser(null);

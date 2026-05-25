@@ -5,6 +5,7 @@ import { validateEmail } from '../../utils/validation';
 import Button from '../../components/buttons/Button';
 import FormInput from '../../components/forms/FormInput';
 import { useNotifications } from '../../hooks/useNotifications';
+import authService from '../../services/authService';
 
 export const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -23,12 +24,15 @@ export const ForgotPassword = () => {
     }
 
     setLoading(true);
-    // Simulate sending email link
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await authService.forgotPassword(email);
       setIsSent(true);
       addNotification('Reset instructions sent to your email!', 'success');
-    }, 1500);
+    } catch (err) {
+      addNotification(err.message || 'Failed to send recovery email', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

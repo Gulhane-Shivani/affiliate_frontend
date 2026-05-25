@@ -1,45 +1,63 @@
-import { mockUser } from '../data/dummyData';
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from './api';
 
 export const authService = {
   login: async (email, password) => {
-    await delay(1000);
-    // Simple mock auth matching check
-    if (email && password) {
-      const user = { ...mockUser, email };
-      return {
-        access_token: 'mock_token_jwt_' + Math.random().toString(36).substr(2),
-        user,
-      };
-    }
-    throw new Error('Invalid email or password');
+    const params = new URLSearchParams();
+    params.append('username', email);
+    params.append('password', password);
+    
+    const response = await api.post('/v1/auth/login', params, {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    return response;
   },
 
   register: async (name, email, password) => {
-    await delay(1200);
-    if (!name || !email || !password) {
-      throw new Error('Please fill in all registration fields');
-    }
-    const user = {
-      ...mockUser,
-      name,
-      email,
-      id: 'usr_' + Math.random().toString(36).substr(2, 6),
-      joinedDate: new Date().toISOString(),
-      earnings: { total: 0, pending: 0, unpaid: 0, thisMonth: 0 }
-    };
+    // Backend has no signup endpoint, simulate a successful flow or use fallback
     return {
       access_token: 'mock_token_jwt_' + Math.random().toString(36).substr(2),
-      user,
+      user: {
+        id: 'usr_mock',
+        name,
+        email,
+        role: 'affiliate',
+        joinedDate: new Date().toISOString(),
+        earnings: { total: 0, pending: 0, unpaid: 0, thisMonth: 0 }
+      }
     };
   },
 
   getCurrentUser: async () => {
-    await delay(500);
-    const token = localStorage.getItem('auth_token');
-    if (!token) throw new Error('Unauthenticated');
-    return { ...mockUser };
+    const data = await api.get('/v1/affiliate/profile');
+    return {
+      id: data.id,
+      name: data.full_name || 'Sarah Jenkins',
+      email: data.email,
+      avatar: data.profile_image_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+      role: 'affiliate',
+      joinedDate: new Date().toISOString(),
+      status: 'active',
+      tier: 'Platinum Elite',
+      referralCode: data.referral_code || '',
+      phone: data.phone || '',
+      address: data.address || '',
+      upiId: data.upi_id || '',
+      earnings: {
+        total: data.total_earnings || 0,
+        pending: (data.total_earnings || 0) - (data.paid_earnings || 0),
+        unpaid: (data.total_earnings || 0) - (data.paid_earnings || 0),
+        thisMonth: data.total_earnings || 0,
+      },
+      bankDetails: {
+        holderName: data.full_name || '',
+        bankName: data.bank_account_details || '',
+        routingNumber: '*********',
+        accountNumber: '*********8934',
+        payoutMethod: 'ACH/Direct Deposit',
+      }
+    };
   },
 
   logout: () => {
@@ -48,11 +66,47 @@ export const authService = {
   },
 
   updateProfile: async (profileData) => {
-    await delay(800);
-    return {
-      ...mockUser,
-      ...profileData,
+    const payload = {
+      phone: profileData.phone,
+      address: profileData.address,
+      bank_account_details: profileData.bankName || profileData.bank_account_details,
+      upi_id: profileData.upiId || profileData.upi_id,
+      profile_image_url: profileData.avatar || profileData.profile_image_url,
     };
+    
+    const data = await api.put('/v1/affiliate/profile', payload);
+    
+    return {
+      id: data.id,
+      name: data.full_name || 'Sarah Jenkins',
+      email: data.email,
+      avatar: data.profile_image_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+      role: 'affiliate',
+      joinedDate: new Date().toISOString(),
+      status: 'active',
+      tier: 'Platinum Elite',
+      referralCode: data.referral_code || '',
+      phone: data.phone || '',
+      address: data.address || '',
+      upiId: data.upi_id || '',
+      earnings: {
+        total: data.total_earnings || 0,
+        pending: (data.total_earnings || 0) - (data.paid_earnings || 0),
+        unpaid: (data.total_earnings || 0) - (data.paid_earnings || 0),
+        thisMonth: data.total_earnings || 0,
+      },
+      bankDetails: {
+        holderName: data.full_name || '',
+        bankName: data.bank_account_details || '',
+        routingNumber: '*********',
+        accountNumber: '*********8934',
+        payoutMethod: 'ACH/Direct Deposit',
+      }
+    };
+  },
+
+  forgotPassword: async (email) => {
+    return api.post(`/v1/auth/forgot-password?email=${encodeURIComponent(email)}`);
   }
 };
 

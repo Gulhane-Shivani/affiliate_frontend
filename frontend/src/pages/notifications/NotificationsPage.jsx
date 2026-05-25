@@ -1,17 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Bell, Check, Trash2, CheckCircle2, AlertTriangle, Info, ShieldAlert } from 'lucide-react';
-import { mockNotifications } from '../../data/dummyData';
+import useFetch from '../../hooks/useFetch';
+import { notificationService } from '../../services/notificationService';
 import { useNotifications } from '../../hooks/useNotifications';
 import Button from '../../components/buttons/Button';
 import formatDate from '../../utils/formatDate';
+import SkeletonLoader from '../../components/loaders/SkeletonLoader';
 
 export const NotificationsPage = () => {
-  const [notifs, setNotifs] = useState(mockNotifications);
+  const { data: initialNotifs, loading, execute: reloadNotifs } = useFetch(notificationService.getNotifications);
+  const [notifs, setNotifs] = useState([]);
   const { addNotification } = useNotifications();
 
-  const handleMarkAllRead = () => {
-    setNotifs(prev => prev.map(n => ({ ...n, read: true })));
-    addNotification('All notifications marked as read', 'success');
+  useEffect(() => {
+    if (initialNotifs) {
+      setNotifs(initialNotifs);
+    }
+  }, [initialNotifs]);
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationService.markAllAsRead();
+      setNotifs(prev => prev.map(n => ({ ...n, read: true })));
+      addNotification('All notifications marked as read', 'success');
+    } catch (err) {
+      addNotification('Failed to mark all as read', 'error');
+    }
   };
 
   const handleClearAll = () => {
@@ -19,8 +33,14 @@ export const NotificationsPage = () => {
     addNotification('Notifications logs cleared', 'info');
   };
 
-  const toggleRead = (id) => {
-    setNotifs(prev => prev.map(n => n.id === id ? { ...n, read: !n.read } : n));
+  const toggleRead = async (id, isRead) => {
+    if (isRead) return;
+    try {
+      await notificationService.markAsRead(id);
+      setNotifs(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const getIcon = (type) => {
@@ -59,7 +79,9 @@ export const NotificationsPage = () => {
 
       {/* Notifications list feed */}
       <div className="glass-card p-6 rounded-2xl">
-        {notifs.length === 0 ? (
+        {loading ? (
+          <SkeletonLoader count={3} />
+        ) : notifs.length === 0 ? (
           <div className="py-16 text-center text-slate-400 font-semibold space-y-2">
             <Bell className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-700 animate-float" />
             <p>Inbox is quiet</p>
@@ -71,7 +93,7 @@ export const NotificationsPage = () => {
               <div 
                 key={n.id} 
                 className={`py-4 flex gap-4 first:pt-0 last:pb-0 items-start cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/10 px-2 rounded-xl transition-all ${!n.read ? 'border-l-4 border-primary-500 pl-3' : ''}`}
-                onClick={() => toggleRead(n.id)}
+                onClick={() => toggleRead(n.id, n.read)}
               >
                 <div className="flex-shrink-0 mt-1">
                   {getIcon(n.type)}

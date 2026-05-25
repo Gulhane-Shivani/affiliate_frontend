@@ -1,22 +1,40 @@
-import { mockUser } from '../data/dummyData';
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from './api';
 
 export const earningsService = {
   getEarningsSummary: async () => {
-    await delay(500);
-    return { ...mockUser.earnings };
+    const data = await api.get('/v1/affiliate/analytics/dashboard-stats');
+    return {
+      total: data.total_earnings || 0,
+      pending: data.pending_commission || 0,
+      unpaid: data.pending_commission || 0,
+      thisMonth: data.monthly_earnings || 0,
+      conversionRate: data.conversion_rate || 0,
+    };
   },
 
   getCommissionHistory: async () => {
-    await delay(700);
-    // Simple mapped list derived from referrals spending
-    return [
-      { id: 'comm_001', referrer: 'Acme Corporation', type: 'SaaS Subscription', rate: '20%', amount: 299.00, date: '2026-05-10T14:30:00Z', status: 'approved' },
-      { id: 'comm_002', referrer: 'SaaSify Labs', type: 'SaaS Subscription', rate: '20%', amount: 149.00, date: '2026-05-02T10:15:00Z', status: 'approved' },
-      { id: 'comm_003', referrer: 'DevFlow Systems', type: 'SaaS Subscription', rate: '20%', amount: 299.00, date: '2026-04-22T11:00:00Z', status: 'approved' },
-      { id: 'comm_004', referrer: 'Pixel Perfect Design', type: 'SaaS Subscription', rate: '10%', amount: 15.00, date: '2026-02-12T08:00:00Z', status: 'approved' },
-    ];
+    const [commissions, referrals] = await Promise.all([
+      api.get('/v1/affiliate/commissions/'),
+      api.get('/v1/affiliate/referrals/'),
+    ]);
+    
+    const referralsMap = referrals.reduce((acc, ref) => {
+      acc[ref.id] = ref;
+      return acc;
+    }, {});
+    
+    return commissions.map((comm) => {
+      const referral = referralsMap[comm.referral_id] || {};
+      return {
+        id: comm.id,
+        referrer: referral.customer_name || 'Anonymous Customer',
+        type: referral.purchase_amount ? `Sale ($${referral.purchase_amount.toFixed(2)})` : 'SaaS Subscription',
+        rate: '10%',
+        amount: comm.amount || 0,
+        date: comm.created_at,
+        status: comm.status || 'pending',
+      };
+    });
   }
 };
 
