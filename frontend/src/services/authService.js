@@ -45,13 +45,13 @@ export const authService = {
     const data = await api.get('/v1/affiliate/profile');
     return {
       id: data.id,
-      name: data.full_name || 'Sarah Jenkins',
+      name: data.full_name || '',
       email: data.email,
-      avatar: data.profile_image_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+      avatar: data.profile_image_url || '',
       role: 'affiliate',
       joinedDate: new Date().toISOString(),
       status: 'active',
-      tier: 'Platinum Elite',
+      tier: 'Verified Affiliate',
       referralCode: data.referral_code || '',
       phone: data.phone || '',
       address: data.address || '',
@@ -65,9 +65,9 @@ export const authService = {
       bankDetails: {
         holderName: data.full_name || '',
         bankName: data.bank_account_details || '',
-        routingNumber: '*********',
-        accountNumber: '*********8934',
-        payoutMethod: 'ACH/Direct Deposit',
+        routingNumber: '',
+        accountNumber: data.bank_account_details ? '•••• •••• •••• Active' : '',
+        payoutMethod: data.bank_account_details ? 'ACH/Direct Deposit' : 'Not Configured',
       }
     };
   },
@@ -90,13 +90,13 @@ export const authService = {
     
     return {
       id: data.id,
-      name: data.full_name || 'Sarah Jenkins',
+      name: data.full_name || '',
       email: data.email,
-      avatar: data.profile_image_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+      avatar: data.profile_image_url || '',
       role: 'affiliate',
       joinedDate: new Date().toISOString(),
       status: 'active',
-      tier: 'Platinum Elite',
+      tier: 'Verified Affiliate',
       referralCode: data.referral_code || '',
       phone: data.phone || '',
       address: data.address || '',
@@ -110,9 +110,9 @@ export const authService = {
       bankDetails: {
         holderName: data.full_name || '',
         bankName: data.bank_account_details || '',
-        routingNumber: '*********',
-        accountNumber: '*********8934',
-        payoutMethod: 'ACH/Direct Deposit',
+        routingNumber: '',
+        accountNumber: data.bank_account_details ? '•••• •••• •••• Active' : '',
+        payoutMethod: data.bank_account_details ? 'ACH/Direct Deposit' : 'Not Configured',
       }
     };
   },

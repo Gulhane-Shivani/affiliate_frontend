@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { User, Mail, ShieldAlert, Award, Save, Phone, MapPin, Camera, Landmark, QrCode, Lock, Check, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import FormInput from '../../components/forms/FormInput';
 import Button from '../../components/buttons/Button';
 import { validatePassword } from '../../utils/validation';
+import formatCurrency from '../../utils/formatCurrency';
 
 export const ProfilePage = () => {
   const { user, updateProfile } = useAuth();
@@ -18,12 +19,12 @@ export const ProfilePage = () => {
 
   // Profile Info State
   const [profileData, setProfileData] = useState({
-    name: user?.name || 'Sarah Jenkins',
-    email: user?.email || 'sarah.jenkins@affiliate.io',
-    phone: user?.phone || '+1 (555) 123-4567',
-    address: user?.address || '123 Market St, San Francisco, CA 94105',
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    address: user?.address || '',
   });
-  const [avatar, setAvatar] = useState(user?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80');
+  const [avatar, setAvatar] = useState(user?.avatar || '');
 
   // Password State
   const [passwordData, setPasswordData] = useState({
@@ -38,11 +39,29 @@ export const ProfilePage = () => {
 
   // Bank/Payment State
   const [paymentData, setPaymentData] = useState({
-    bankName: user?.bankDetails?.bankName || 'Silicon Valley Bank',
-    accountNumber: user?.bankDetails?.accountNumber || '1234567890',
-    upiId: user?.upiId || 'sarah.jenkins@upi',
+    bankName: user?.bankDetails?.bankName || '',
+    accountNumber: user?.bankDetails?.accountNumber || '',
+    upiId: user?.upiId || '',
     payoutMethod: user?.bankDetails?.payoutMethod || 'ACH/Direct Deposit'
   });
+
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        name: user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        address: user.address || '',
+      });
+      setAvatar(user.avatar || '');
+      setPaymentData({
+        bankName: user.bankDetails?.bankName || '',
+        accountNumber: user.bankDetails?.accountNumber || '',
+        upiId: user.upiId || '',
+        payoutMethod: user.bankDetails?.payoutMethod || 'ACH/Direct Deposit'
+      });
+    }
+  }, [user]);
 
   const [loading, setLoading] = useState({
     profile: false,
@@ -84,14 +103,24 @@ export const ProfilePage = () => {
     }, 1500);
   };
 
-  const handlePaymentSubmit = (e) => {
+  const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     setLoading({ ...loading, payment: true });
-    setTimeout(() => {
-      setLoading({ ...loading, payment: false });
+    try {
+      await updateProfile({
+        phone: profileData.phone,
+        address: profileData.address,
+        bankName: paymentData.bankName,
+        upiId: paymentData.upiId,
+        avatar
+      });
       addNotification('Payment and banking details saved!', 'success');
       setIsEditingPayment(false);
-    }, 1200);
+    } catch (err) {
+      addNotification(err.message || 'Failed to save payment details', 'error');
+    } finally {
+      setLoading({ ...loading, payment: false });
+    }
   };
 
   const handleAvatarClick = () => {
@@ -116,11 +145,11 @@ export const ProfilePage = () => {
   };
 
   const DetailItem = ({ label, value, icon: Icon }) => (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1 text-left items-start w-full">
       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</span>
-      <div className="flex items-center gap-2">
-        {Icon && <Icon className="w-4 h-4 text-slate-300" />}
-        <span className="text-sm font-semibold text-slate-700">{value || 'Not provided'}</span>
+      <div className="flex items-start gap-2.5 w-full">
+        {Icon && <Icon className="w-4 h-4 text-slate-400 dark:text-slate-500 mt-0.5 flex-shrink-0" />}
+        <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 break-words leading-relaxed">{value || 'Not provided'}</span>
       </div>
     </div>
   );
@@ -136,7 +165,7 @@ export const ProfilePage = () => {
         </div>
         <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary-50 text-primary-700 border border-primary-100">
           <Award className="w-4 h-4" />
-          {user?.tier || 'Platinum Elite'} Tier
+          {user?.tier || 'Verified Affiliate'}
         </div>
       </div>
 
@@ -146,11 +175,17 @@ export const ProfilePage = () => {
         <div className="lg:col-span-1 space-y-6">
           <div className="glass-card p-8 rounded-3xl flex flex-col items-center text-center gap-5">
             <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-              <img 
-                src={avatar} 
-                alt={profileData.name} 
-                className="w-32 h-32 rounded-full border-4 border-primary-500/10 object-cover shadow-xl transition-transform group-hover:scale-[1.02]"
-              />
+              {avatar ? (
+                <img 
+                  src={avatar} 
+                  alt={profileData.name} 
+                  className="w-32 h-32 rounded-full border-4 border-primary-500/10 object-cover shadow-xl transition-transform group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="w-32 h-32 rounded-full border-4 border-primary-500/10 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 shadow-xl transition-transform group-hover:scale-[1.02]">
+                  <User className="w-12 h-12" />
+                </div>
+              )}
               <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="w-8 h-8 text-white" />
               </div>
@@ -168,7 +203,8 @@ export const ProfilePage = () => {
               <p className="text-sm text-slate-400 font-medium mt-0.5">{profileData.email}</p>
             </div>
 
-            <div className="w-full pt-4 border-t border-slate-100 space-y-4">
+            <div className="w-full pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+              <DetailItem label="Referral Code" value={user?.referralCode} icon={Award} />
               <DetailItem label="Phone" value={profileData.phone} icon={Phone} />
               <DetailItem label="Address" value={profileData.address} icon={MapPin} />
             </div>
@@ -177,8 +213,8 @@ export const ProfilePage = () => {
           <div className="glass-card p-6 rounded-3xl bg-slate-900 text-white overflow-hidden relative">
             <div className="relative z-10">
               <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Available Balance</p>
-              <h4 className="text-3xl font-black mt-1">$4,250.00</h4>
-              <p className="text-slate-500 text-[10px] mt-4 font-medium italic">* Next payout scheduled for June 1st</p>
+              <h4 className="text-3xl font-black mt-1">{formatCurrency(user?.earnings?.pending || 0)}</h4>
+              <p className="text-slate-500 text-[10px] mt-4 font-medium italic">* Payouts settled automatically via your preferred method</p>
             </div>
             <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-primary-500/20 rounded-full blur-2xl" />
           </div>
@@ -283,10 +319,10 @@ export const ProfilePage = () => {
             
             {!isEditingPayment ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-4">
-                <DetailItem label="Payout Method" value={paymentData.payoutMethod} />
-                <DetailItem label="Bank Name" value={paymentData.bankName} />
-                <DetailItem label="Account Number" value="•••• •••• •••• 8901" />
-                <DetailItem label="UPI ID" value={paymentData.upiId} />
+                <DetailItem label="Payout Method" value={paymentData.bankName || paymentData.upiId ? paymentData.payoutMethod : 'Not Configured'} />
+                <DetailItem label="Bank Details / Name" value={paymentData.bankName || 'No bank details added'} />
+                <DetailItem label="Account Number" value={paymentData.bankName ? '•••• •••• •••• Active' : 'No bank details added'} />
+                <DetailItem label="UPI ID" value={paymentData.upiId || 'No UPI ID added'} />
               </div>
             ) : (
               <form onSubmit={handlePaymentSubmit} className="space-y-4">
@@ -367,7 +403,7 @@ export const ProfilePage = () => {
                 <div className="flex gap-1">
                   {[1,2,3,4,5,6,7,8].map(i => <div key={i} className="w-1.5 h-1.5 rounded-full bg-slate-300" />)}
                 </div>
-                <span className="text-xs font-bold text-slate-400 ml-2 italic">Last updated 2 months ago</span>
+                <span className="text-xs font-bold text-slate-400 ml-2 italic">Security configured</span>
               </div>
             ) : (
               <form onSubmit={handlePasswordSubmit} className="space-y-4">
