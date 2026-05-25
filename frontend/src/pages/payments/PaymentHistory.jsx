@@ -70,7 +70,6 @@ export const PaymentHistory = () => {
           size="sm" 
           onClick={handleRequestPayout}
           isLoading={requesting}
-          icon={DollarSign}
         >
           Request Custom Payout
         </Button>
