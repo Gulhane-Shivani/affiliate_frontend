@@ -67,7 +67,7 @@ export const Analytics = () => {
         <motion.div variants={itemVariants}>
           <StatsCard
             title="Avg. Commission"
-            value="$192.50"
+            value="₹192.50"
             trend="+2.1%"
             trendType="up"
             icon={Award}

@@ -1,4 +1,4 @@
-export const formatCurrency = (value, currency = 'USD', locale = 'en-US') => {
+export const formatCurrency = (value, currency = 'INR', locale = 'en-IN') => {
   if (value === undefined || value === null || isNaN(value)) {
     return new Intl.NumberFormat(locale, {
       style: 'currency',

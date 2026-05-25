@@ -19,7 +19,7 @@ export const PaymentHistory = () => {
     setRequesting(true);
     try {
       await paymentService.requestPayout(500.00);
-      addNotification('Payout request of $500.00 submitted successfully!', 'success');
+      addNotification(`Payout request of ${formatCurrency(500.00)} submitted successfully!`, 'success');
       reloadPayments();
     } catch (err) {
       addNotification(err.message || 'Payout request failed', 'error');

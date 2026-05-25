@@ -106,6 +106,13 @@ export const Login = () => {
         </Button>
       </form>
 
+      <div className="text-center text-xs font-semibold text-slate-500">
+        Don't have an account?{' '}
+        <Link to="/auth/register" className="text-primary-500 hover:underline">
+          Sign Up
+        </Link>
+      </div>
+
       <div className="text-center text-xs font-medium text-slate-400">
         Demo account has pre-filled credentials. Just click <span className="font-bold text-primary-500">Sign In</span>!
       </div>

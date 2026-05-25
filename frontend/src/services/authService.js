@@ -14,19 +14,31 @@ export const authService = {
     return response;
   },
 
-  register: async (name, email, password) => {
-    // Backend has no signup endpoint, simulate a successful flow or use fallback
-    return {
-      access_token: 'mock_token_jwt_' + Math.random().toString(36).substr(2),
-      user: {
-        id: 'usr_mock',
-        name,
-        email,
-        role: 'affiliate',
-        joinedDate: new Date().toISOString(),
-        earnings: { total: 0, pending: 0, unpaid: 0, thisMonth: 0 }
-      }
+  register: async (registerData) => {
+    const payload = {
+      email: registerData.email,
+      password: registerData.password,
+      full_name: registerData.name,
+      phone: registerData.phone || null,
+      address: registerData.address || null,
+      bank_account_details: registerData.bankDetails || null,
+      upi_id: registerData.upiId || null
     };
+    
+    // Create the account
+    await api.post('/v1/auth/register', payload);
+    
+    // Log the user in to retrieve token
+    const params = new URLSearchParams();
+    params.append('username', registerData.email);
+    params.append('password', registerData.password);
+    
+    const response = await api.post('/v1/auth/login', params, {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    return response;
   },
 
   getCurrentUser: async () => {

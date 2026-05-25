@@ -96,13 +96,13 @@ export const DashboardHome = () => {
           >
             Refresh
           </Button>
-          <Button 
+          {/* <Button 
             variant="emerald" 
             size="sm" 
             icon={Plus}
           >
             Create Link
-          </Button>
+          </Button> */}
         </div>
       </div>
 

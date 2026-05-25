@@ -55,14 +55,16 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
   }, []);
 
-  const register = useCallback(async (name, email, password) => {
+  const register = useCallback(async (registerData) => {
     setLoading(true);
     try {
-      const response = await authService.register(name, email, password);
+      const response = await authService.register(registerData);
       localStorage.setItem('auth_token', response.access_token);
-      setUser(response.user);
+      
+      const profile = await authService.getCurrentUser();
+      setUser(profile);
       setIsAuthenticated(true);
-      return response.user;
+      return profile;
     } catch (error) {
       setIsAuthenticated(false);
       setUser(null);
