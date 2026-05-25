@@ -18,7 +18,6 @@ import ResetPassword from '../pages/auth/ResetPassword';
 
 // Pages - Dashboard & Analytics
 import DashboardHome from '../pages/dashboard/DashboardHome';
-import Analytics from '../pages/dashboard/Analytics';
 
 // Pages - Referrals
 import ReferralsList from '../pages/referrals/ReferralsList';
@@ -70,7 +69,6 @@ export const AppRoutes = () => {
             <DashboardLayout>
               <Routes>
                 <Route path="dashboard" element={<DashboardHome />} />
-                <Route path="dashboard/analytics" element={<Analytics />} />
                 <Route path="referrals" element={<ReferralsList />} />
                 <Route path="referrals/:id" element={<ReferralDetails />} />
                 <Route path="referral-links" element={<ReferralLinkPage />} />

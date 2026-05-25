@@ -43,7 +43,6 @@ export const DashboardLayout = ({ children }) => {
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Analytics', href: '/dashboard/analytics', icon: Briefcase },
     { name: 'Referrals', href: '/referrals', icon: Users },
     { name: 'Referral Links', href: '/referral-links', icon: LinkIcon },
     { name: 'Earnings', href: '/earnings', icon: DollarSign },
