@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Plus, CheckCircle, ExternalLink, Globe, Award, TrendingUp, Share2 } from 'lucide-react';
+import { Copy, Plus, CheckCircle, ExternalLink, Globe, Award, TrendingUp, Share2, Mail, MessageSquare } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import { referralService } from '../../services/referralService';
@@ -42,7 +42,7 @@ export const ReferralLinkPage = () => {
   const { addNotification } = useNotifications();
 
   const referralCode = user?.referralCode || 'AFF123';
-  const mainReferralUrl = `https://saasplatform.com/register?ref=${referralCode}`;
+  const mainReferralUrl = `${window.location.origin}/register?ref=${referralCode}`;
 
   const handleCreateLink = async (e) => {
     e.preventDefault();
@@ -86,6 +86,12 @@ export const ReferralLinkPage = () => {
         break;
       case 'WhatsApp':
         url = `https://wa.me/?text=${message}`;
+        break;
+      case 'Email':
+        url = `mailto:?subject=${encodeURIComponent('Join SaaSPlatform')}&body=${message}`;
+        break;
+      case 'Text':
+        url = `sms:?&body=${message}`;
         break;
       default:
         return;
@@ -145,7 +151,7 @@ export const ReferralLinkPage = () => {
 
             <div className="space-y-4">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Quick Social Share</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                 <button 
                   onClick={() => shareOnSocial('Twitter')}
                   className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-[#000000]/5 text-[#000000] hover:bg-[#000000] hover:text-white transition-all group"
@@ -173,6 +179,20 @@ export const ReferralLinkPage = () => {
                 >
                   <WhatsAppIcon className="w-5 h-5 transition-transform group-hover:scale-110" />
                   <span className="text-[10px] font-bold">WhatsApp</span>
+                </button>
+                <button 
+                  onClick={() => shareOnSocial('Email')}
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-[#4B5563]/10 text-[#4B5563] hover:bg-[#4B5563] hover:text-white transition-all group"
+                >
+                  <Mail className="w-5 h-5 transition-transform group-hover:scale-110" />
+                  <span className="text-[10px] font-bold">Email</span>
+                </button>
+                <button 
+                  onClick={() => shareOnSocial('Text')}
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-[#06B6D4]/10 text-[#06B6D4] hover:bg-[#06B6D4] hover:text-white transition-all group"
+                >
+                  <MessageSquare className="w-5 h-5 transition-transform group-hover:scale-110" />
+                  <span className="text-[10px] font-bold">SMS / Text</span>
                 </button>
               </div>
               <p className="text-[10px] text-slate-400 font-medium italic text-center">

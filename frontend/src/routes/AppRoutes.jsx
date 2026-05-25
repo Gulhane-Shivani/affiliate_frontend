@@ -12,6 +12,7 @@ import PublicRoutes from './PublicRoutes';
 // Pages - Auth
 import Login from '../pages/auth/Login';
 import Register from '../pages/auth/Register';
+import CustomerRegister from '../pages/auth/CustomerRegister';
 import ForgotPassword from '../pages/auth/ForgotPassword';
 import ResetPassword from '../pages/auth/ResetPassword';
 
@@ -41,6 +42,8 @@ export const AppRoutes = () => {
   return (
     <Routes>
       
+      <Route path="/register" element={<CustomerRegister />} />
+
       {/* Auth Public Gateway Routes */}
       <Route
         path="/auth/*"
