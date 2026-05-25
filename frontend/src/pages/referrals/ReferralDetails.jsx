@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, Calendar, ShieldCheck, DollarSign, Wallet } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
@@ -12,10 +12,11 @@ export const ReferralDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  // Stable fetch function to prevent infinite loops in useFetch
+  const fetchReferral = useCallback(() => referralService.getReferralById(id), [id]);
+
   // Fetch individual referral by parameter ID
-  const { data: referral, loading, error } = useFetch(
-    () => referralService.getReferralById(id)
-  );
+  const { data: referral, loading, error } = useFetch(fetchReferral);
 
   if (error) {
     return (
@@ -62,10 +63,13 @@ export const ReferralDetails = () => {
             <div className="w-full space-y-3.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400">
               <div className="flex justify-between">
                 <span>Account Status</span>
-                <span className="text-emerald-500 font-bold uppercase">{referral?.status}</span>
+                <span className={`font-bold uppercase ${
+                  referral?.status === 'converted' ? 'text-emerald-500' : 
+                  referral?.status === 'pending' ? 'text-amber-500' : 'text-rose-500'
+                }`}>{referral?.status}</span>
               </div>
               <div className="flex justify-between">
-                <span>Registration Date</span>
+                <span>Referral Date</span>
                 <span className="text-slate-900 dark:text-white font-bold">{formatDate(referral?.joinedDate, 'short')}</span>
               </div>
               <div className="flex justify-between">
