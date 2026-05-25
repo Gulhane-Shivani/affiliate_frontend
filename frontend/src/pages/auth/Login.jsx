@@ -8,8 +8,8 @@ import Button from '../../components/buttons/Button';
 import FormInput from '../../components/forms/FormInput';
 
 export const Login = () => {
-  const [email, setEmail] = useState('sarah.jenkins@affiliate.io');
-  const [password, setPassword] = useState('Password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [loading, setLoading] = useState(false);
