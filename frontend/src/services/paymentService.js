@@ -1,5 +1,4 @@
 import api from './api';
-import { mockTransactions } from '../data/dummyData';
 
 const mapPayment = (p) => {
   return {
@@ -15,32 +14,18 @@ const mapPayment = (p) => {
 
 export const paymentService = {
   getPaymentHistory: async () => {
-    try {
-      const data = await api.get('/v1/affiliate/payments/');
-      if (!data || data.length === 0) return mockTransactions;
-      return data.map(mapPayment);
-    } catch (err) {
-      console.warn('API fetch failed, falling back to mock data:', err);
-      return mockTransactions;
-    }
+    const data = await api.get('/v1/affiliate/payments/');
+    if (!data) return [];
+    return data.map(mapPayment);
   },
 
   getTransactionDetails: async (id) => {
-    try {
-      const data = await api.get('/v1/affiliate/payments/');
-      const payment = data?.find(p => p.id === id);
-      if (!payment) {
-        const mockPayment = mockTransactions.find(p => p.id === id);
-        if (mockPayment) return mockPayment;
-        throw new Error('Transaction record not found');
-      }
-      return mapPayment(payment);
-    } catch (err) {
-      console.warn('API fetch failed, falling back to mock data:', err);
-      const mockPayment = mockTransactions.find(p => p.id === id);
-      if (mockPayment) return mockPayment;
-      throw err;
+    const data = await api.get('/v1/affiliate/payments/');
+    const payment = data?.find(p => p.id === id);
+    if (!payment) {
+      throw new Error('Transaction record not found');
     }
+    return mapPayment(payment);
   },
 
   requestPayout: async (amount) => {
